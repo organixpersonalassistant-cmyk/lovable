@@ -4,14 +4,14 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    --background: 0 0% 100%;
+    --foreground: 30 15% 12%;
     --card: 0 0% 100%;
-    --border: 214 32% 90%;
-    --primary: 243 75% 59%;
-    --primary-foreground: 0 0% 100%;
-    --muted: 214 32% 95%;
-    --muted-foreground: 215 19% 40%;
+    --border: 45 25% 82%;
+    --primary: 48 96% 53%;
+    --primary-foreground: 30 15% 12%;
+    --muted: 48 100% 96%;
+    --muted-foreground: 30 10% 35%;
   }
 
   body {

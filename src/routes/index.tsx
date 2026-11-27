@@ -35,7 +35,7 @@ function CommunicationPage() {
 
       <div className="mx-auto max-w-6xl space-y-8 px-6 py-10 sm:py-14">
         <section className="max-w-3xl space-y-4">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Comunicação e colaboração</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-foreground">Comunicação e colaboração</p>
           <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Mais perto, mesmo à distância.</h1>
           <p className="text-base leading-7 text-muted-foreground">Conversas ao lado da mesa, encontros em sala e registros das decisões. Esta é a base de integração da segunda etapa do Lobby.</p>
         </section>
@@ -48,7 +48,7 @@ function CommunicationPage() {
         <section aria-label="Módulos da comunicação" className="grid gap-5 md:grid-cols-2">
           {modules.map((module) => (
             <article key={module.title} className="flex flex-col rounded-2xl border bg-card p-6 shadow-sm">
-              <span aria-hidden="true" className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-2xl text-primary">{module.icon}</span>
+              <span aria-hidden="true" className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/20 text-2xl text-foreground">{module.icon}</span>
               <h2 className="text-xl font-semibold">{module.title}</h2>
               <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{module.description}</p>
               <p className="mt-6 border-t pt-4 text-xs font-medium text-muted-foreground">{module.detail}</p>
