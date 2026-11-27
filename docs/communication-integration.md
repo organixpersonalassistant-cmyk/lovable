@@ -4,7 +4,7 @@
 
 A leitura fornecida indica um repositório sem código-fonte da etapa 1. Esta entrega cria uma base React/TanStack Router/Tailwind, uma página de disponibilidade e regras puras de comunicação. Não implementa nem substitui autenticação, presença, RLS, Realtime ou i18n existentes.
 
-Não há conexão Supabase, migrations, armazenamento, SDK Daily nem processamento de IA nesta entrega. Os contratos TypeScript não descrevem tabelas reais. Nenhum teste, build ou migration foi executado nesta leitura.
+Há agora um componente React de vídeo usando o SDK oficial Daily. Ainda não há implementação de conexão Supabase, migrations, armazenamento ou processamento de IA. Os contratos TypeScript não descrevem tabelas reais. Nenhum teste, build ou migration foi executado nesta leitura.
 
 ## Regras implementadas localmente
 
@@ -31,7 +31,7 @@ Após mudança de sessão ou organização, o adaptador deve cancelar assinatura
 
 ## Decisões registradas
 
-- Provedor de vídeo: Daily, conforme o pedido; ainda não integrado.
+- Provedor de vídeo: Daily, conforme o pedido; componente cliente incluído, emissão autenticada de tokens ainda pendente.
 - Exclusão de mensagem: remoção do conteúdo para todos, mantendo marcador.
 - Faixa de 1–10 usuários: 10 horas mensais de análise.
 - Faixas de 11–25, 26–40 e 41–70: valores intencionalmente nulos até decisão explícita; não liberar análise usando uma estimativa silenciosa.
@@ -50,6 +50,28 @@ A análise exige reserva e liquidação atômicas da cota para evitar consumo co
 
 Os avisos de gravação e análise deverão ser adicionados aos seis catálogos reais da etapa 1. Os idiomas não foram presumidos. Compras de horas extras exigem confirmação confiável do pagamento, sem crédito concedido pelo navegador. Delegação ao RH e painel de consumo devem ser verificados no servidor.
 
+## Componente de vídeo entregue
+
+`src/features/communication/DailyMeeting.tsx` recebe `roomId` da planta existente e uma instância estável de `MeetingServices`. Sem esses parâmetros, apresenta apenas o estado indisponível; não inventa uma sessão, uma organização ou uma sala. O componente integrado deve ser remontado quando a sessão mudar. Os módulos da etapa 1 não foram modificados.
+
+O componente usa `createCallObject` do SDK oficial, renderiza câmera, áudio e tela compartilhada dos participantes e oferece controles locais de câmera, microfone, compartilhamento e saída. A entrada começa com câmera e microfone desligados. Não oferece gravação, transcrição ou APIs de envio de mídia para IA. Erros do provedor não são expostos, e tokens não são persistidos no armazenamento do navegador.
+
+`meeting-integration.ts` descreve DTOs e uma fronteira de serviço, não endpoints existentes nem esquema de banco. O serviço ainda precisa ser implementado junto à etapa 1:
+
+- `getSession`: reutilizar a sessão existente, sem implementar login paralelo.
+- `acquireAccess`: chamar uma edge function autenticada. Ela deve verificar JWT, organização, associação ativa, permissão de entrada e capacidade de 70 participantes de forma atômica. Deve reservar uma participação e emitir token individual de sala privada com expiração, identidade e permissões restritas, sem privilégios de proprietário ou gravação. Apenas o servidor utiliza a chave Daily.
+- O identificador da sala recebido do navegador nunca autoriza a entrada. A edge function deve resolver sua associação à organização verificada e selecionar a URL Daily no servidor.
+- `subscribeAccess`: acompanhar encerramento, remoção, logout e troca de organização usando canais privados autorizados. Revogação ou erro encerra a mídia local. O servidor também precisa expulsar o participante no Daily: fechar apenas a interface não invalida um token.
+- `renewAccess`: renovar a participação a cada 15 segundos. Autorizar novamente a sessão e associação; não estender o token silenciosamente. Falha encerra a chamada local.
+- `releaseAccess`: liberar a participação de forma idempotente. O último participante deve encerrar a reunião e bloquear novas entradas com tokens antigos. Um processo no servidor deve expirar participações abandonadas; o fechamento da aba não garante uma requisição de saída.
+- Definir timeout finito nas operações do adaptador. A expiração de tokens e a expulsão também precisam ser impostas no Daily, inclusive quando a aba estiver suspensa.
+
+A validação cliente rejeita organizações/usuários divergentes, concessões expiradas e URLs fora de HTTPS em subdomínios Daily. Ela não verifica criptograficamente o token e não substitui autorização no servidor. Domínios personalizados não são aceitos nesta implementação.
+
+O tradutor existente deve fornecer as chaves `communication.meeting.*`: `title`, `joinNotice`, `join`, `joining`, `joined`, `ended`, `error`, `leave`, `participant`, `you`, `cameraOff`, `sharedScreen`, `enablePlayback`, `mediaError`, `releaseError`, `mute`, `unmute`, `disableCamera`, `enableCamera`, `stopSharing` e `shareScreen`. Os seis idiomas reais não foram fornecidos; nenhum catálogo paralelo foi criado. O aviso de entrada deve informar que câmera e microfone começam desligados. Os avisos de gravação e análise continuam pendentes e são separados desse aviso de entrada.
+
+O componente não implementa ainda chat de reunião, levantar a mão, reações, enquetes, gravação, análise, chamadas privadas ou status ocupado. Também não comprova capacidade de 70 participantes: essa capacidade depende da configuração Daily, do controle de admissão e de validação integrada. A página inicial continua indicando indisponibilidade até receber os serviços reais.
+
 ## Verificação disponível
 
-O script `npm test` executa os testes locais de domínio incluídos. O script `npm run build` verifica TypeScript e gera o aplicativo. Esses comandos estão definidos, mas não foram executados nesta entrega. Os critérios de aceite com múltiplos usuários continuam pendentes de implementação e verificação integrada.
+O script `npm test` executa os testes locais de domínio e de validação defensiva de acesso incluídos. O script `npm run build` verifica TypeScript e gera o aplicativo. Esses comandos estão definidos, mas não foram executados nesta entrega. Os critérios de aceite com múltiplos usuários continuam pendentes de implementação e verificação integrada.

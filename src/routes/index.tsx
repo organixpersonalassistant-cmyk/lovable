@@ -1,6 +1,7 @@
 import { createRoute } from '@tanstack/react-router';
 import { Route as rootRoute } from '@/routes/__root';
 import { Button } from '@/components/ui/button';
+import { DailyMeeting } from '@/features/communication/DailyMeeting';
 import { COMMUNICATION_LIMITS, MONTHLY_ANALYSIS_TIERS } from '@/features/communication/config';
 
 export const Route = createRoute({
@@ -11,7 +12,7 @@ export const Route = createRoute({
 
 const modules = [
   { title: 'Conversas', description: 'Chat por proximidade e conversas diretas, com histórico e exclusão para todos.', detail: 'Regras locais preparadas · persistência pendente', icon: '↔' },
-  { title: 'Chamadas e salas', description: 'Chamadas privadas e reuniões com vídeo, tela compartilhada, reações e enquetes.', detail: 'Integração Daily pendente', icon: '◎' },
+  { title: 'Chamadas e salas', description: 'Chamadas privadas e reuniões com vídeo, tela compartilhada, reações e enquetes.', detail: 'Componente de vídeo Daily criado · tokens e demais recursos pendentes', icon: '◎' },
   { title: 'Gravação', description: 'Consentimento individual, armazenamento temporário e download privado.', detail: 'Captura e armazenamento pendentes', icon: '◉' },
   { title: 'Análise da reunião', description: 'Uma transcrição por reunião, resumos por idioma e consumo mensal compartilhado.', detail: 'Processamento e cotas pendentes', icon: '≋' },
 ];
@@ -54,6 +55,8 @@ function CommunicationPage() {
             </article>
           ))}
         </section>
+
+        <DailyMeeting />
 
         <section className="grid gap-6 rounded-2xl border bg-card p-6 lg:grid-cols-2">
           <div>
